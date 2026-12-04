@@ -2,6 +2,7 @@
 #include "loader.h"
 
 #include "rawdecode.h"
+#include "svgrender.h"
 
 #include <algorithm>
 #include <cwctype>
@@ -53,7 +54,7 @@ int NaturalCompare(const std::wstring& a, const std::wstring& b) {
 
 const wchar_t* kExtensions[] = {
     L".jpg", L".jpeg", L".jpe", L".jfif", L".png", L".bmp", L".dib", L".gif",
-    L".webp", L".tif", L".tiff", L".ico", L".jxl", L".avif", L".heic", L".heif",
+    L".webp", L".tif", L".tiff", L".ico", L".svg", L".jxl", L".avif", L".heic", L".heif",
     // 单反 / 微单 RAW（走内嵌 JPEG 预览，见 rawdecode.cpp）
     L".cr2", L".cr3", L".crw", L".nef", L".nrw", L".arw", L".srf", L".sr2",
     L".dng", L".orf", L".rw2", L".raf", L".pef", L".srw", L".rwl", L".3fr",
@@ -554,12 +555,28 @@ void Loader::Decode(uint32_t index, const std::wstring& path, int level, uint32_
         out.error = L"无法读取文件";
         return;
     }
-    out.readMs = NowMs() - t0;
+    const double readMsSaved = NowMs() - t0;
+    out.readMs = readMsSaved;
 
     std::wstring ext;
     {
         const size_t dot = path.find_last_of(L'.');
         if (dot != std::wstring::npos) ext = path.substr(dot);
+    }
+
+    if (ext == L".svg") {
+        uint32_t svgFitW = fitW, svgFitH = fitH;
+        if (level == kLevelFull) svgFitW = svgFitH = 0;  // 原始大小档：不缩
+        else if (level == kLevelThumb) {
+            svgFitW = kThumbLongSide;
+            svgFitH = kThumbLongSide;
+        }
+        const double tSvg = NowMs();
+        if (RenderSvg(fileBytes, svgFitW, svgFitH, out)) {
+            out.readMs = readMsSaved;
+            out.decodeMs = NowMs() - tSvg;
+            return;
+        }
     }
 
     // 1) 先让 WIC 按普通图片解 —— 装了厂商 / 微软 RAW 扩展时这里就能直接解 RAW

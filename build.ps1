@@ -1,4 +1,4 @@
-﻿# 构建 看看 SeeSee —— 用 Visual Studio Build Tools 自带的环境
+﻿��建 看看 SeeSee —— 用 Visual Studio Build Tools 自带的环境
 # 用法:  powershell -ExecutionPolicy Bypass -File build.ps1 [-Run]
 
 param(
@@ -9,7 +9,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Definition }
 if (-not $root) { $root = (Get-Location).Path }
-$bt = "D:\DevTools\VS2022BuildTools"
+$bt = "D:\Program Files\VS2022BuildTools"
 
 $vcvars = Join-Path $bt "VC\Auxiliary\Build\vcvars64.bat"
 $cmake = Join-Path $bt "Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"

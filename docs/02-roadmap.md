@@ -30,6 +30,7 @@
 | **M6.8 动图播放** | src/animdecode.cpp 逐帧合成（disposal / 逐帧区域 / 透明）、预乘双线性缩放、SetTimer 按帧延时推进；400 帧 / 160 MB 上限；`空格` 暂停；信息胶囊标注 `动图 N` | ✅ 完成（v0.4.0） |
 | **M6.7 单反 RAW 支持** | src/rawdecode.cpp 扫描文件内嵌 JPEG（SOI…EOI，按大小排序 + 逐个试解码跳过无损 raw 流），WIC 解不了就回退预览；29 种 RAW 扩展名；信息胶囊标注「RAW 预览」 | ✅ 完成（v0.3.2） |
 | **M6.9 一键关联所有图片类型** | 对 45 个格式补写 `HKCU\Software\Classes\<ext>` 默认值（点了就生效的关键）+ `OpenWithProgids`；`AssociatedCount()` 区分 UserChoice 占用与真正生效；设置面板「文件关联」区三态状态行 + 一键关联 / 打开系统设置 / 取消关联 | ✅ 完成（v0.4.1） |
+| **M6.10 SVG 与底部控件避让** | 内嵌 nanosvg（无运行时 DLL）解析/栅格化 SVG → 预乘 BGRA；46 种格式（关联同步覆盖）；`AreaRect()` 为 pill/胶囊预留独立区，图片不再被控件遮挡 | ✅ 完成（v0.4.2） |
 | **M7 v1.0 收尾** | 图标/清单/版本信息、异常与空目录态、README、安装说明、性能回归脚本、内存优化（后备缓冲与缓存预算） | ⏳ 进行中 |
 | **M8 v2 照片管理** | 目录树、标签评分、筛选、批量操作 | 🔭 规划中 |
 
@@ -43,6 +44,8 @@ seesee/
 │  ├─ loader.h/.cpp   目录扫描（自然排序）+ 线程池 + WIC 解码（DCT 缩放 / EXIF 方向 / 预取 / 缩略图）
 │  ├─ rawdecode.h/.cpp 单反 RAW：抠出文件内嵌 JPEG 预览再交给 WIC
 │  ├─ animdecode.h/.cpp GIF / 动画 WebP：逐帧合成 + 缩放到窗口尺寸
+│  ├─ svgrender.h/.cpp  SVG：nanosvg 解析/栅格化 → 预乘 BGRA
+│  └─ third_party/nanosvg/ 内嵌的两个 zlib 许可头文件
 │  ├─ settings.h/.cpp 设置（%LOCALAPPDATA%\SeeSee\settings.ini，含 language / keybind）
 │  ├─ i18n.h/.cpp     界面文案表（简体中文 / English，跟随系统）
 │  ├─ keys.h/.cpp     键位表（默认值 / 用户覆盖 / 冲突解绑 / 持久化 / 键名格式化）

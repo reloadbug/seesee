@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(seesee VERSION 0.4.1 LANGUAGES CXX)
+project(seesee VERSION 0.4.2 LANGUAGES CXX)
 
 enable_language(RC)
 
@@ -15,7 +15,8 @@ add_executable(seesee WIN32
   src/app.cpp
   src/loader.cpp
   src/rawdecode.cpp
-src/animdecode.cpp
+  src/animdecode.cpp
+  src/svgrender.cpp
   src/settings.cpp
   src/assoc.cpp
   src/i18n.cpp

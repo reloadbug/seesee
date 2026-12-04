@@ -977,7 +977,9 @@ RECT App::AreaRect() const {
     RECT rc{};
     if (!hwnd_) return rc;
     GetClientRect(hwnd_, &rc);
-    rc.bottom -= (LONG)StripHeight();
+    const float s = dpiScale_;
+    const float reserved = fullscreen_ ? 0.f : (44.f + 30.f) * s + 24.f * s;
+    rc.bottom -= (LONG)(StripHeight() + reserved);
     if (rc.bottom < rc.top + 40) rc.bottom = rc.top + 40;
     return rc;
 }
@@ -1863,7 +1865,7 @@ void App::DrawBottomBar() {
     total += 3 * (10 * s);  // 三个分隔条
 
     float bx = (w - total) * 0.5f;
-    float by = h - StripHeight() - 14 * s - barH;
+    float by = h - StripHeight() - (44.f + 30.f) * s - 18.f * s;
 
     D2D1_RECT_F barRc = D2D1::RectF(bx, by, bx + total, by + barH);
     FillRoundRect(barRc, barH * 0.5f, Brush(D2D1::ColorF(0x1B1E23, 0.94f)));
@@ -1998,7 +2000,7 @@ void App::DrawInfoPill() {
     const float wIdx = MeasureText(idx, textSize, true);
     const float pillW = padX * 2 + wInfo + gap + wIdx;
     const float px = 16 * s;
-    const float py = h - StripHeight() - 14 * s - pillH;
+    const float py = h - StripHeight() - 30 * s - 20 * s;
 
     D2D1_RECT_F pill = D2D1::RectF(px, py, px + pillW, py + pillH);
     FillRoundRect(pill, pillH * 0.5f, Brush(D2D1::ColorF(0x1B1E23, 0.94f)));
@@ -2522,7 +2524,7 @@ void App::DrawSettingsPanel() {
             yy += h;
         }
     } else {
-        Text(std::wstring(i18n::T(i18n::kAppName)) + L" · " + i18n::T(i18n::kVersion) + L" 0.4.1",
+        Text(std::wstring(i18n::T(i18n::kAppName)) + L" · " + i18n::T(i18n::kVersion) + L" 0.4.2",
              x0, yy, cw, 28 * s, 14 * s, Brush(kColorText));
         yy += 30 * s;
         Text(i18n::T(i18n::kAboutTagline), x0, yy, cw, 22 * s, 12 * s, Brush(kColorText2));
@@ -2595,9 +2597,9 @@ void App::ShowOpenDialog() {
 
     COMDLG_FILTERSPEC filters[] = {
         {L"图片文件",
-         L"*.jpg;*.jpeg;*.jpe;*.jfif;*.png;*.bmp;*.dib;*.gif;*.webp;*.tif;*.tiff;*.ico;*.avif;*.heic;"
+         L"*.jpg;*.jpeg;*.jpe;*.jfif;*.png;*.bmp;*.dib;*.gif;*.webp;*.svg;*.tif;*.tiff;*.ico;*.avif;*.heic;"
          L"*.cr2;*.cr3;*.crw;*.nef;*.nrw;*.arw;*.srf;*.sr2;*.dng;*.orf;*.rw2;*.raf;*.pef;*.srw;"
-         L"*.rwl;*.3fr;*.fff;*.iiq;*.mos;*.mrw;*.x3f;*.dcr;*.kdc;*.mef;*.raw;*.erf;*.rwz;*.gpr"},
+         L"*.rwl;*.3fr;*.fff;*.iiq;*.mos;*.mrw;*.x3f;*.dcr;*.kdc;*.mef;*.raw;*.erf;*.rwz;*.gpr;*.braw"},
         {L"所有文件", L"*.*"},
     };
     dlg->SetFileTypes(2, filters);
